@@ -23,14 +23,15 @@ To simulate a rejecting endpoint even while connected, run `flutter run --dart-d
 
 - [Journal and SyncQueue](lib/journal.dart) use the visits table as the queue. Each new row starts unsynced. Success updates that row by ID. Failures and timeouts leave it eligible for another attempt. Overlapping triggers request another pass through the queue.
 - [The app](lib/main.dart) checks connectivity on startup, resume, network changes and every 15 seconds while running. Saving also triggers sync. The list uses local midnight boundaries. The pending count includes older visits so crossing midnight never drops work.
-- The local stub waits 650 ms and accepts a visit if a network interface is available and failure simulation is off. **Synced** means the stub acknowledged the visit. No data leaves the phone. Uninstalling clears local storage. There is no background worker.
+- When connected, [the HTTP client](lib/api.dart) posts to [JSONPlaceholder](https://jsonplaceholder.typicode.com/posts). It sends a demo shop label based on the local row ID, a sample note, the selected outcome and a fixed demo user ID. Shop names, timestamps and notes stay local. **Synced** means the demo returned HTTP 201 with an integer ID. The API simulates creation and provides no remote backup. Uninstalling clears local storage. There is no background worker.
 
 ## Checks
 
-Run `flutter test` and `flutter analyze`. Tests cover a failed upload across database close/reopen and midnight, concurrent saves during sync, and form validation through offline save and reconnection.
+Run `flutter test` and `flutter analyze`. Tests cover a failed upload across database close/reopen and midnight, concurrent saves during sync, form validation through offline save and reconnection, and HTTP retry after a 503 or missing ID.
 
 ## Next change
 
 I would give each visit a client-generated UUID and have a real endpoint deduplicate by that ID. A crash after server acceptance but before the local acknowledgement could otherwise create a duplicate on retry.
 
 Built with Codex. Photos and a screen recording are outside this submission.
+

@@ -10,6 +10,7 @@ dependencies:
   sqlite3: ^3.5.2
   path_provider: ^2.1.5
   connectivity_plus: ^6.1.5
+  http: ^1.7.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

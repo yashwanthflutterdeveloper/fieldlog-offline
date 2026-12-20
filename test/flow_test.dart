@@ -10,7 +10,12 @@ void main() {
     final log = Journal(':memory:');
     final changes = StreamController<List<ConnectivityResult>>();
     await tester.pumpWidget(
-      FieldLog(log, changes.stream, () async => [ConnectivityResult.none]),
+      FieldLog(
+        log,
+        changes.stream,
+        () async => [ConnectivityResult.none],
+        upload: (_) async {},
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log visit'));

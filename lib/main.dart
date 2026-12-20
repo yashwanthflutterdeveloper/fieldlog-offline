@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'journal.dart';
+import 'api.dart';
 
 const ink = Color(0xff123f38),
     mint = Color(0xffccf68a),
@@ -35,7 +36,14 @@ class FieldLog extends StatelessWidget {
   final Journal log;
   final Stream<List<ConnectivityResult>> changes;
   final Future<List<ConnectivityResult>> Function() check;
-  const FieldLog(this.log, this.changes, this.check, {super.key});
+  final Future<void> Function(Visit) upload;
+  const FieldLog(
+    this.log,
+    this.changes,
+    this.check, {
+    this.upload = postDemoVisit,
+    super.key,
+  });
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -77,12 +85,11 @@ class _TodayState extends State<Today> {
   @override
   void initState() {
     super.initState();
-    // A local endpoint. Set FAIL_SYNC to exercise rejection while connected.
     queue = SyncQueue(log, (visit) async {
-      await Future<void>.delayed(const Duration(milliseconds: 650));
       if (!online || const bool.fromEnvironment('FAIL_SYNC')) {
         throw Exception('Unavailable');
       }
+      await widget.app.upload(visit);
     });
     subscription = widget.app.changes.listen(
       update,
